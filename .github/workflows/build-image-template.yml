@@ -12,6 +12,14 @@ on:
     secrets:
         dockerhub-token:
             required: true
+
+permissions:
+  contents: read
+  id-token: write  # needed for attestations
+  attestations: write  # needed for attestations
+  packages: write  # to push images
+  artifact-metadata: write
+
 jobs:
   docker-build-and-push:
     runs-on: ubuntu-latest
@@ -35,6 +43,33 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           file: ${{ inputs.docker-file }}
-          platforms: linux/amd64,linux/arm64
-          push: ${{ github.ref == 'refs/heads/main' }}
+          platforms: linux/arm64
+          push: true
           tags: ${{ inputs.image-name }}
+          
+      - name: Generate provenance attestation
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ inputs.image-name }}
+          subject-digest: ${{ steps.build-and-push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ inputs.image-name }}
+          format: cyclonedx-json
+          output-file: sigridci.cdx.json
+          
+      - name: Generate SBOM attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: '${{ github.workspace }}/sigridci.cdx.json'
+          sbom-path: '${{ github.workspace }}/sbom.spdx.json'
+
+      - name: Upload SBOM artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sigridci-sbom
+          path: sigridci.cdx.json
+          retention-days: 7

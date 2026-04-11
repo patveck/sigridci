@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM python:3.11-alpine
+FROM dhi.io/python:3.14-alpine3.23-dev@sha256:0bb313f0630d3693c805cb050450e045bb688c9cb53244d6008627f7504c9b8e
 
 ARG REVISION
 
@@ -11,15 +11,8 @@ LABEL org.opencontainers.image.source="https://github.com/Software-Improvement-G
 LABEL org.opencontainers.image.documentation="https://github.com/Software-Improvement-Group/sigridci/tree/main/docs"
 LABEL org.opencontainers.image.revision="${REVISION}"
 
-RUN apk --no-cache -U upgrade && \
-    apk --no-cache add git && \ 
-    adduser -S sigridci && \
-    git config --system --add safe.directory '*'
-
 COPY --link sigridci /sigridci
 
 ENV PATH /sigridci:$PATH
-
-USER sigridci
 
 CMD [ "/sigridci/sigridci.py" ]

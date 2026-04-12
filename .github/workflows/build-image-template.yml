@@ -62,17 +62,21 @@ jobs:
           format: cyclonedx-json
           output-file: sigridci.cdx.json
           
-      - name: Generate SBOM attestation
-        uses: actions/attest@v4
-        with:
-          subject-name: docker.io/pascalvaneck/sigridci
-          subject-digest: ${{ steps.build-and-push.outputs.digest }}
-          sbom-path: '${{ github.workspace }}/sbom.spdx.json'
-          push-to-registry: true
-
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@v4
         with:
           name: sigridci-sbom
           path: sigridci.cdx.json
+          archive: false
           retention-days: 7
+          
+      - ls -lR
+
+      - name: Generate SBOM attestation
+        uses: actions/attest@v4
+        with:
+          subject-name: docker.io/pascalvaneck/sigridci
+          subject-digest: ${{ steps.build-and-push.outputs.digest }}
+          sbom-path: '${{ github.workspace }}/sigridci.cdx.json'
+          push-to-registry: true
+

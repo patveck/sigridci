@@ -58,7 +58,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@v0
         with:
-          image: ${{ inputs.image-name }}
+          image: docker.io/pascalvaneck/sigridci
           format: cyclonedx-json
           output-file: sigridci.cdx.json
           
@@ -70,7 +70,7 @@ jobs:
           sbom-path: '${{ github.workspace }}/sbom.spdx.json'
           push-to-registry: true
 
-      - name: Upload SBOM artefact
+      - name: Upload SBOM artifact
         uses: actions/upload-artifact@v4
         with:
           name: sigridci-sbom

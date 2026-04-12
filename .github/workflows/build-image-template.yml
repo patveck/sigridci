@@ -51,7 +51,7 @@ jobs:
       - name: Generate provenance attestation
         uses: actions/attest@v4
         with:
-          subject-name: docker.io/${{ inputs.image-name }}
+          subject-name: docker.io/pascalvaneck/sigridci
           subject-digest: ${{ steps.build-and-push.outputs.digest }}
           push-to-registry: true
 
@@ -65,7 +65,7 @@ jobs:
       - name: Generate SBOM attestation
         uses: actions/attest@v4
         with:
-          subject-name: docker.io/${{ inputs.image-name }}
+          subject-name: docker.io/pascalvaneck/sigridci
           subject-digest: ${{ steps.build-and-push.outputs.digest }}
           sbom-path: '${{ github.workspace }}/sbom.spdx.json'
           push-to-registry: true

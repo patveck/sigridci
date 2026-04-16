@@ -39,11 +39,8 @@ jobs:
           username: "pascalvaneck"
           password: ${{ secrets.dockerhub-token }}
           
-      - id: docker_meta
-        uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf # v6.0.0
-        with:
-          images: ${{ inputs.image-name }}
-          tags: type=sha,format=long
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@cad07c2e89fa2edd6e2d7bab4c1aa38e53f76003 # v4.1.1
 
       - name: Build and push Docker image
         id: build-and-push
@@ -52,18 +49,12 @@ jobs:
           file: ${{ inputs.docker-file }}
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.docker_meta.outputs.tags }}
+          tags: ${{ inputs.image-name }}
       
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@cad07c2e89fa2edd6e2d7bab4c1aa38e53f76003 # v4.1.1
-
-      - name: Check install!
-        run: cosign version
-        
       - name: Sign images with GitHub OIDC identity
         env:
           DIGEST: ${{ steps.build-and-push.outputs.digest }}
-          TAGS: ${{ steps.docker_meta.outputs.tags }}
+          TAGS: ${{ inputs.image-name }}
         run: |
           images=""
           for tag in ${TAGS}; do

@@ -24,7 +24,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: "Sigrid pull request feedback"
-        uses: mshick/add-pr-comment@v2
+        uses: mshick/add-pr-comment@v3
         if: always()
         with:
           message-id: sigrid
